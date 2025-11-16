@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Medical Research Amsterdam Tour</title>
+
+<style>
+    body { font-family: Arial, sans-serif; background:#fff; margin:0; padding:0;
+           display:flex; justify-content:center; align-items:center; min-height:100vh; }
+    .form-container { width:95%; max-width:520px; border:2px solid #2f8f2f;
+        border-radius:14px; padding:24px; box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+    h1 { text-align:center; font-size:20px; color:#1c6b1c; margin-bottom:20px; }
+    label { font-weight:bold; color:#155c15; display:block; margin-bottom:6px; font-size:14px; }
+    input, select { width:100%; padding:10px; border:1.5px solid #55a855;
+        border-radius:6px; margin-bottom:18px; font-size:14px;}
+    .name-grid { display:grid; gap:8px; grid-template-columns:repeat(3,1fr); }
+    .radio-group { display:flex; gap:18px; margin-bottom:18px; align-items:center; }
+    button { width:100%; background:#198f19; padding:12px; border:none; color:white;
+        border-radius:6px; font-size:16px; cursor:pointer; font-weight:bold;}
+    button:hover { background:#146b14; }
+    .hidden { display:none; }
+    .error { color:#b30000; font-size:13px; margin-top:-12px; margin-bottom:12px; }
+</style>
+</head>
+
+<body>
+
+<div class="form-container">
+    <h1>Medical Research Amsterdam Tour</h1>
+
+    <form id="multiForm">
+
+        <!-- STEP 1 -->
+        <div class="step" id="step1">
+            <label>Name</label>
+            <div class="name-grid">
+                <input id="firstName" type="text" placeholder="First name"/>
+                <input id="middleName" type="text" placeholder="Middle name"/>
+                <input id="surname" type="text" placeholder="Surname"/>
+            </div>
+
+            <label>Date of birth</label>
+            <input id="dob" type="date"/>
+
+            <button type="button" onclick="nextStep()">Next</button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step hidden" id="step2">
+            <label>Jobs</label>
+            <div class="radio-group">
+                <label><input type="radio" name="job" value="Employed"/> Employed</label>
+                <label><input type="radio" name="job" value="Self-employed"/> Self-employed</label>
+            </div>
+
+            <label>Monthly income ($)</label>
+            <select id="income">
+                <option value="">Select</option>
+                <option>$100</option><option>$200</option><option>$300</option><option>$500+</option>
+            </select>
+
+            <label>Current savings ($)</label>
+            <select id="savings">
+                <option value="">Select</option>
+                <option>$200</option><option>$500</option><option>$1,000</option><option>$2,000+</option>
+            </select>
+
+            <button type="button" onclick="nextStep()">Next</button>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="step hidden" id="step3">
+            <label>Reason for travel</label>
+            <select id="reason">
+                <option value="">Select reason</option>
+                <option>Job opportunity</option>
+                <option>Vacation</option>
+                <option>Tourism</option>
+                <option>Medical conference</option>
+                <option>Other</option>
+            </select>
+
+            <label>Proof of ID (Camera or upload)</label>
+            <input id="idUpload" type="file" accept="image/*" capture="environment"/>
+
+            <label>State of Origin</label>
+            <input id="stateOrigin" type="text" placeholder="Enter state"/>
+
+            <button type="submit">Submit Application</button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+let current = 1;
+
+function nextStep() {
+    if (!validateStep(current)) return;
+    document.getElementById("step" + current).classList.add("hidden");
+    current++;
+    document.getElementById("step" + current).classList.remove("hidden");
+}
+
+function validateStep(step) {
+    const errors = {
+        1: [["firstName","Enter first name"],["surname","Enter surname"],["dob","Select birth date"]],
+        2: [["income","Select income"],["savings","Select savings"]],
+        3: [["reason","Select reason"],["stateOrigin","Enter state"]],
+    };
+
+    if (!errors[step]) return true;
+    for (let [id,msg] of errors[step]) {
+        const el = document.getElementById(id);
+        if (!el || !el.value) { alert(msg); return false; }
+    }
+    return true;
+}
+
+document.getElementById("multiForm").onsubmit = async (e) => {
+    e.preventDefault();
+
+    const data = {
+        firstName: firstName.value,
+        middleName: middleName.value,
+        surname: surname.value,
+        dob: dob.value,
+        job: document.querySelector("input[name='job']:checked")?.value || "",
+        income: income.value,
+        savings: savings.value,
+        reason: reason.value,
+        state: stateOrigin.value,
+    };
+
+    await fetch("YOUR_GOOGLE_SCRIPT_WEBAPP_URL", {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify(data),
+    });
+
+    alert("Submitted successfully!");
+    location.reload();
+};
+</script>
+
+</body>
+</html>
